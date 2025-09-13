@@ -7,6 +7,8 @@ import numpy as np
 import torch
 import hashlib
 
+import execution_context
+
 
 class LoadImageExtended:
     def __init__(self):
@@ -14,8 +16,8 @@ class LoadImageExtended:
         pass
 
     @classmethod
-    def INPUT_TYPES(s):
-        input_dir = folder_paths.get_input_directory()
+    def INPUT_TYPES(s, exec_context: execution_context.ExecutionContext):
+        input_dir = folder_paths.get_input_directory(user_hash=exec_context.user_hash)
         files = [
             f
             for f in os.listdir(input_dir)
@@ -26,6 +28,9 @@ class LoadImageExtended:
                 "image": (sorted(files), {"image_upload": True}),
             },
             "optional": {"vae": ("VAE",)},
+            "hidden": {
+                "exec_context": "EXECUTION_CONTEXT",
+            }
         }
 
     CATEGORY = "Chibi-Nodes/Image"
@@ -53,9 +58,9 @@ class LoadImageExtended:
 
     FUNCTION = "load_image"
 
-    def load_image(self, image, vae=None):
+    def load_image(self, image, vae=None, exec_context: execution_context.ExecutionContext=None):
 
-        image_path = folder_paths.get_annotated_filepath(image)
+        image_path = folder_paths.get_annotated_filepath(image, user_hash=exec_context.user_hash)
 
         # Check if os is windows for backwards paths.
         if os.name == "nt":
@@ -204,16 +209,16 @@ class LoadImageExtended:
             )
 
     @classmethod
-    def IS_CHANGED(s, image, vae=None):
-        image_path = folder_paths.get_annotated_filepath(image)
+    def IS_CHANGED(s, image, vae=None, exec_context: execution_context.ExecutionContext=None):
+        image_path = folder_paths.get_annotated_filepath(image, user_hash=exec_context.user_hash)
         m = hashlib.sha256()
         with open(image_path, "rb") as f:
             m.update(f.read())
         return m.digest().hex()
 
     @classmethod
-    def VALIDATE_INPUTS(s, image, vae=None):
-        if not folder_paths.exists_annotated_filepath(image):
+    def VALIDATE_INPUTS(s, image, vae=None, exec_context: execution_context.ExecutionContext=None):
+        if not folder_paths.exists_annotated_filepath(image, user_hash=exec_context.user_hash):
             return "Invalid image file: {}".format(image)
 
         return True

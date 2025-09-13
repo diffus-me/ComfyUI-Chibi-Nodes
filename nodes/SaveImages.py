@@ -8,6 +8,8 @@ from comfy.cli_args import args
 from PIL.PngImagePlugin import PngInfo
 import time
 
+import execution_context
+
 # TODO:
 # WARNING: SaveImages.IS_CHANGED() got an unexpected keyword argument 'filename_type'
 
@@ -17,7 +19,7 @@ class SaveImages:
         pass
 
     @classmethod
-    def INPUT_TYPES(s):
+    def INPUT_TYPES(s, exec_context: execution_context.ExecutionContext):
         return {
             "required": {
                 "filename_type": (["Timestamp", "Fixed", "Fixed Single"],),
@@ -37,7 +39,7 @@ class SaveImages:
                     {"forceInput": True},
                 ),
             },
-            "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
+            "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO", "exec_context": "EXECUTION_CONTEXT"},
         }
 
     RETURN_TYPES = (
@@ -67,6 +69,7 @@ class SaveImages:
         images=None,
         prompt=None,
         extra_pnginfo=None,
+        exec_context: execution_context.ExecutionContext=None,
     ):
         if fixed_filename_override is not None:
             fixed_filename_override = fixed_filename_override.rsplit(".", 1)[0]
@@ -81,7 +84,7 @@ class SaveImages:
             full_output_folder, filename, counter, subfolder, filename_prefix = (
                 folder_paths.get_save_image_path(
                     now,
-                    folder_paths.get_output_directory(),
+                    folder_paths.get_output_directory(user_hash=exec_context.user_hash),
                     images[0].shape[1],
                     images[0].shape[0],
                 )
@@ -123,7 +126,7 @@ class SaveImages:
                 full_output_folder, filename, counter, subfolder, filename_prefix = (
                     folder_paths.get_save_image_path(
                         now,
-                        folder_paths.get_output_directory(),
+                        folder_paths.get_output_directory(user_hash=exec_context.user_hash),
                         decoded_latents[0].shape[1],
                         decoded_latents[0].shape[0],
                     )

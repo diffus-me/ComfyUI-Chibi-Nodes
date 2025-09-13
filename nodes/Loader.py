@@ -2,7 +2,9 @@ import folder_paths
 import comfy.sd
 import torch
 
-MAX_RESOLUTION = 32768
+import execution_context
+
+MAX_RESOLUTION = 2048
 
 
 class Loader:
@@ -10,11 +12,11 @@ class Loader:
         pass
 
     @classmethod
-    def INPUT_TYPES(s):
+    def INPUT_TYPES(s, exec_context: execution_context.ExecutionContext):
         return {
             "required": {
-                "Checkpoint": (folder_paths.get_filename_list("checkpoints"),),
-                "Vae": (["Included"] + folder_paths.get_filename_list("vae"),),
+                "Checkpoint": (folder_paths.get_filename_list(exec_context, "checkpoints"),),
+                "Vae": (["Included"] + folder_paths.get_filename_list(exec_context, "vae"),),
                 "stop_at_clip_layer": (
                     "INT",
                     {"default": -1, "min": -24, "max": -1, "step": 1},
@@ -28,6 +30,9 @@ class Loader:
                     {"default": 512, "min": 16, "max": MAX_RESOLUTION, "step": 8},
                 ),
                 "batch_size": ("INT", {"default": 1, "min": 1, "max": 4096}),
+            },
+            "hidden": {
+                "exec_context": "EXECUTION_CONTEXT",
             }
         }
 
@@ -40,8 +45,8 @@ class Loader:
     FUNCTION = "loader"
     CATEGORY = "Chibi-Nodes"
 
-    def loader(self, Checkpoint, Vae, stop_at_clip_layer, width, height, batch_size):
-        ckpt_path = folder_paths.get_full_path("checkpoints", Checkpoint)
+    def loader(self, Checkpoint, Vae, stop_at_clip_layer, width, height, batch_size, exec_context: execution_context.ExecutionContext):
+        ckpt_path = folder_paths.get_full_path(exec_context, "checkpoints", Checkpoint)
         output_vae = False
 
         if Vae == "Included":
@@ -57,7 +62,7 @@ class Loader:
         if Vae == "Included":
             vae = ckpt[:3][2]
         else:
-            vae_path = folder_paths.get_full_path("vae", Vae)
+            vae_path = folder_paths.get_full_path(exec_context, "vae", Vae)
             vae = comfy.sd.VAE(sd=comfy.utils.load_torch_file(vae_path))
 
         clip = ckpt[:3][1].clone()

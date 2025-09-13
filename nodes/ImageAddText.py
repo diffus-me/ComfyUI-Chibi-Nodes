@@ -4,6 +4,8 @@ import numpy as np
 import torch
 import os
 
+import execution_context
+
 MAX_RESOLUTION = 32768
 
 node_path = os.path.dirname(os.path.realpath(__file__))
@@ -20,14 +22,14 @@ class ImageAddText:
         pass
 
     @classmethod
-    def INPUT_TYPES(s):
+    def INPUT_TYPES(s, exec_context: execution_context.ExecutionContext):
         return {
             "required": {
                 "text": (
                     "STRING",
                     {"default": "Chibi-Nodes", "multiline": True},
                 ),
-                "font": [sorted(folder_paths.get_filename_list("chibi-fonts"))],
+                "font": [sorted(folder_paths.get_filename_list(exec_context, "chibi-fonts"))],
                 "font_size": ("INT", {"default": 24, "min": 0, "max": 200, "step": 1}),
                 "font_colour": (["black", "white", "red", "green", "blue"],),
                 "invert_mask": ([False, True],),
@@ -51,6 +53,9 @@ class ImageAddText:
             "optional": {
                 "image": ("IMAGE",),
             },
+            "hidden": {
+                "exec_context": "EXECUTION_CONTEXT",
+            }
         }
 
     RETURN_TYPES = (
@@ -78,6 +83,7 @@ class ImageAddText:
         font_colour,
         invert_mask,
         image=None,
+        exec_context: execution_context.ExecutionContext=None
     ):
         if image is not None:
             width = image.shape[2]
@@ -98,7 +104,7 @@ class ImageAddText:
         msg = text
         imaget.fontmode = "L"
         fnt = ImageFont.truetype(
-            folder_paths.get_full_path("chibi-fonts", font), font_size
+            folder_paths.get_full_path(exec_context, "chibi-fonts", font), font_size
         )
 
         imaget.text((position_x, position_y), msg, font=fnt, fill=font_colour)

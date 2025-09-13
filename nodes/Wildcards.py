@@ -2,6 +2,8 @@ import folder_paths
 import random
 import os
 
+import execution_context
+
 node_path = os.path.dirname(os.path.realpath(__file__))
 base_path = os.path.dirname(node_path)
 extras_dir = os.path.join(base_path, "extras")
@@ -16,10 +18,10 @@ class Wildcards:
         pass
 
     @classmethod
-    def INPUT_TYPES(s):
+    def INPUT_TYPES(s, exec_context: execution_context.ExecutionContext):
         return {
             "required": {
-                "textfile": [sorted(folder_paths.get_filename_list("chibi-wildcards"))],
+                "textfile": [sorted(folder_paths.get_filename_list(exec_context, "chibi-wildcards"))],
                 "keyword": ("STRING", {"default": "__wildcard__", "multiline": False}),
                 "entries_returned": (
                     "INT",
@@ -33,8 +35,10 @@ class Wildcards:
                     "STRING",
                     {"default": "", "multiline": False, "forceInput": True},
                 ),
-
             },
+            "hidden": {
+                "exec_context": "EXECUTION_CONTEXT",
+            }
         }
 
     RETURN_TYPES = (
@@ -61,6 +65,7 @@ class Wildcards:
         clip=None,
         seed=None,
         text="",
+        exec_context: execution_context.ExecutionContext=None,
     ):
         if seed is not None:
             random.seed(seed)
@@ -68,7 +73,7 @@ class Wildcards:
             random.seed()
 
         entries = ""
-        with open(folder_paths.get_full_path("chibi-wildcards", textfile)) as f:
+        with open(folder_paths.get_full_path(exec_context, "chibi-wildcards", textfile)) as f:
             lines = f.readlines()
             for i in range(0, entries_returned):
                 aline = random.choice(lines).rstrip()

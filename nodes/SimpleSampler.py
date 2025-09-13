@@ -3,6 +3,8 @@ import math
 import comfy.sample
 import latent_preview
 
+import execution_context
+
 
 class SimpleSampler:
     def __init__(self):
@@ -34,6 +36,9 @@ class SimpleSampler:
                     },
                 ),
             },
+            "hidden": {
+                "exec_context": "EXECUTION_CONTEXT",
+            }
         }
 
     RETURN_TYPES = ("LATENT",)
@@ -57,6 +62,7 @@ class SimpleSampler:
         seed=None,
         scheduler="normal",
         sampler_name="euler",
+        exec_context: execution_context.ExecutionContext=None,
     ):
 
         # ['euler', 'euler_ancestral', 'heun', 'heunpp2', 'dpm_2', 'dpm_2_ancestral', 'lms', 'dpm_fast', 'dpm_adaptive','dpmpp_2s_ancestral', 'dpmpp_sde', 'dpmpp_sde_gpu', 'dpmpp_2m', 'dpmpp_2m_sde', 'dpmpp_2m_sde_gpu', 'dpmpp_3m_sde', 'dpmpp_3m_sde_gpu', 'ddpm', 'lcm', 'ddim', 'uni_pc', 'uni_pc_bh2']
@@ -107,7 +113,7 @@ class SimpleSampler:
         if "noise_mask" in latents:
             noise_mask = latents["noise_mask"]
 
-        callback = latent_preview.prepare_callback(model, steps)
+        callback = latent_preview.prepare_callback(exec_context, model, steps)
 
         samples = comfy.sample.sample(
             model=model,

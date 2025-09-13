@@ -1,12 +1,13 @@
 import folder_paths
 
+import execution_context
 
 class LoadEmbedding:
     def __init__(self):
         pass
 
     @classmethod
-    def INPUT_TYPES(s):
+    def INPUT_TYPES(s, exec_context: execution_context.ExecutionContext):
         return {
             "required": {
                 "text": (
@@ -15,7 +16,7 @@ class LoadEmbedding:
                 ),
                 "embedding": [
                     sorted(
-                        folder_paths.get_filename_list("embeddings"),
+                        folder_paths.get_filename_list(exec_context, "embeddings"),
                     )
                 ],
                 "weight": (
