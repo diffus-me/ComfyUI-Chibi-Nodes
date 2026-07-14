@@ -93,7 +93,7 @@ class SaveImages:
                 i = 255.0 * image.cpu().numpy()
                 img = Image.fromarray(np.clip(i, 0, 255).astype(np.uint8))
                 metadata = None
-                if not args.disable_metadata:
+                if not args.disable_metadata and not exec_context.disable_pnginfo:
                     metadata = PngInfo()
                     if prompt is not None:
                         metadata.add_text("prompt", json.dumps(prompt))
@@ -135,7 +135,7 @@ class SaveImages:
                     i = 255.0 * latent.cpu().numpy()
                     img = Image.fromarray(np.clip(i, 0, 255).astype(np.uint8))
                     metadata = None
-                    if not args.disable_metadata:
+                    if not args.disable_metadata and not exec_context.disable_pnginfo:
                         metadata = PngInfo()
                         if prompt is not None:
                             metadata.add_text("prompt", json.dumps(prompt))
